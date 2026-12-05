@@ -56,7 +56,9 @@ describe('Mutation Observer functionality', () => {
     MutationObserver.prototype.observe = mockObserve;
 
     // Import the script to initialize MutationObserver
-    require('../content');
+    jest.isolateModules(() => {
+      require('../content');
+    });
   });
 
   test('MutationObserver is initialized when content is loaded', () => {
@@ -69,5 +71,22 @@ describe('Mutation Observer functionality', () => {
       subtree: true,
       childList: true
     });
+  });
+
+  test('converts a dynamically added pull request heading', () => {
+    jest.useFakeTimers();
+    chrome.storage.sync.get.mockImplementation((defaults, callback) => {
+      callback({ jiraUrl: 'https://test.atlassian.net/', jiraKeys: ['PROJECT'] });
+    });
+    const heading = document.createElement('h1');
+    heading.setAttribute('data-component', 'Heading');
+    heading.innerHTML = '<span data-component="Text">【PROJECT-123】Title</span>';
+    document.getElementById('test-container').appendChild(heading);
+
+    MutationObserver.mock.calls[0][0]([{ addedNodes: [heading] }]);
+    jest.advanceTimersByTime(300);
+
+    expect(heading.querySelector('a').href).toBe('https://test.atlassian.net/browse/PROJECT-123');
+    jest.useRealTimers();
   });
 });

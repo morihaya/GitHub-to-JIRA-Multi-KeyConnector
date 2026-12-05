@@ -21,6 +21,7 @@ const TARGET_SELECTORS = [
   '[data-testid="comment-body"]',
   '[data-testid="commit-row-item"]',
   'h1[data-component="PH_Title"]',
+  'h1[data-component="Heading"] > span[data-component="Text"]',
   // Rendered markdown (stable across both UIs: comments, descriptions, README)
   '.markdown-body',
   // Legacy UI
