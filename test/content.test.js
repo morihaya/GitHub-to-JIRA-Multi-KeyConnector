@@ -14,6 +14,7 @@ describe('content.js functionality', () => {
       <span class="markdown-title">PFE-572 Client list名を短くする</span>
       <bdi data-testid="issue-title">PROJECT-789 New React UI issue title</bdi>
       <div data-testid="issue-body"><div class="markdown-body">Body references ISSUE-101</div></div>
+      <h1 class="lh-condensed inlineTitle__2vo_uR title__T_G_Mt prc-Heading-Heading-MtWFE" data-component="Heading" tabindex="-1"><span class="f1 text-normal markdownTitle__jQX53G prc-Text-Text-9mHv3" data-component="Text">【PROJECT-123】Example title</span><span class="sr-only"> - #123</span></h1>
     `;
 
     // Reset mocks directly
@@ -138,6 +139,21 @@ describe('content.js functionality', () => {
     const bodyLinks = document.querySelector('[data-testid="issue-body"]').querySelectorAll('a');
     expect(bodyLinks.length).toBe(1);
     expect(bodyLinks[0].href).toBe('https://test.atlassian.net/browse/ISSUE-101');
+  });
+
+  test('convertJiraCodes processes current pull request headings', () => {
+    chrome.storage.sync.get.mockImplementation((defaults, callback) => {
+      callback({ jiraUrl: 'https://test.atlassian.net/', jiraKeys: ['PROJECT'] });
+    });
+
+    contentScript.convertJiraCodes();
+
+    const heading = document.querySelector('h1[data-component="Heading"]');
+    const link = heading.querySelector('a');
+    expect(link).not.toBeNull();
+    expect(link.href).toBe('https://test.atlassian.net/browse/PROJECT-123');
+    expect(link.textContent).toBe('PROJECT-123');
+    expect(heading.textContent).toBe('【PROJECT-123】Example title - #123');
   });
 
   test('convertJiraCodesInElement does not rewrite text inside existing links', () => {
