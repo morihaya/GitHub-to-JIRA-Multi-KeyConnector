@@ -1,6 +1,6 @@
 {
   "name": "github-to-jira-multi-keyconnector",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "A Microsoft Edge and Chrome extension that automatically converts JIRA issue codes to clickable links in GitHub.",
   "main": "content.js",
   "type": "module",
@@ -29,6 +29,14 @@
     "jest": "^30.0.0",
     "jest-environment-jsdom": "^30.2.0",
     "prettier": "^3.8.1"
+  },
+  "overrides": {
+    "@jest/core": {
+      "glob": "^14.0.6",
+      "test-exclude": {
+        "minimatch": "^11.0.10"
+      }
+    }
   },
   "jest": {
     "testEnvironment": "jsdom",
